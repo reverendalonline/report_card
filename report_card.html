@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Class Size Report Card</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-y: auto;
+        }
+        .report-card-container {
+            max-width: 1000px; /* Increased max-width to accommodate the new table */
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .summary-card {
+            background-color: #F8FAFC;
+            border-left: 4px solid #3B82F6;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: block;
+            z-index: 100;
+            overflow-y: auto;
+        }
+        .modal {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 90%;
+            max-width: 400px;
+            margin: 2rem auto;
+        }
+        /* Custom table styling for the report card */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .report-table th, .report-table td {
+            padding: 8px 12px;
+            border: 1px solid #E5E7EB;
+            text-align: left;
+        }
+        .report-table thead th {
+            background-color: #F3F4F6;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #4B5563;
+        }
+        .report-table tbody tr:nth-child(odd) {
+            background-color: #F9FAFB;
+        }
+        .report-table td {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+    </style>
+    <!-- Application Structure Plan: The main new feature in this version is the ability to view a full class report card. A new section with a "View Class Report" button has been added. Clicking this button triggers a JavaScript function to dynamically generate a table with all students' performance data for the selected class, including all subjects, totals, grades, remarks, and positions. This new table is displayed in a dedicated container. The overall layout has been adjusted to accommodate this new feature. -->
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Class Size Setup Overlay -->
+    <div id="setup-overlay" class="overlay">
+        <div class="modal">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4 text-center">Set Class Sizes</h2>
+            <p class="text-sm text-gray-600 mb-6 text-center">Please enter the number of students for each class.</p>
+            <form id="class-size-form" class="space-y-4">
+                <div>
+                    <label for="basic1-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 1</label>
+                    <input type="number" id="basic1-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic2-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 2</label>
+                    <input type="number" id="basic2-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic3-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 3</label>
+                    <input type="number" id="basic3-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic4-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 4</label>
+                    <input type="number" id="basic4-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic5-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 5</label>
+                    <input type="number" id="basic5-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic6-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 6</label>
+                    <input type="number" id="basic6-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic7-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 7</label>
+                    <input type="number" id="basic7-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic8-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 8</label>
+                    <input type="number" id="basic8-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <div>
+                    <label for="basic9-size" class="block text-sm font-semibold text-gray-700 mb-1">Basic 9</label>
+                    <input type="number" id="basic9-size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="0" min="0">
+                </div>
+                <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 transition-colors mt-6">
+                    Start
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Modal for adding a student -->
+    <div id="add-student-modal-overlay" class="overlay hidden">
+        <div class="modal">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-900 mb-4">Add a New Student</h3>
+            <p id="modal-message" class="text-sm text-gray-600 mb-4"></p>
+            <input type="text" id="student-name-input" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 mb-4" placeholder="Enter student name">
+            <div class="flex justify-end space-x-2">
+                <button id="modal-cancel-btn" class="px-4 py-2 bg-gray-300 text-gray-800 font-bold rounded-md hover:bg-gray-400 transition-colors">
+                    Cancel
+                </button>
+                <button id="modal-add-btn" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 transition-colors">
+                    Add
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Report Card Application -->
+    <div id="main-app" class="report-card-container w-full bg-white rounded-lg shadow-xl p-6 sm:p-10 mx-auto my-8" style="display: none;">
+        <header class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-900">Multi-Student Report Card</h1>
+            <p class="mt-2 text-sm text-gray-600">Select a class and student to manage scores or view a full class report.</p>
+        </header>
+        
+        <div class="flex justify-between mb-4 items-center">
+            <button id="reset-btn" class="px-3 py-1 bg-red-500 text-white text-xs font-semibold rounded-md hover:bg-red-600 transition-colors">
+                Reset Class Sizes
+            </button>
+            <button id="view-class-report-btn" class="px-4 py-2 bg-green-500 text-white font-bold rounded-md hover:bg-green-600 transition-colors">
+                View Class Report
+            </button>
+        </div>
+
+        <section id="class-and-student-management" class="mb-6 space-y-4">
+            <div>
+                <label for="class-select" class="block text-sm font-semibold text-gray-700 mb-2">Select a Class</label>
+                <select id="class-select" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </select>
+            </div>
+            <div id="student-score-inputs" class="space-y-4"> <!-- Wrap student score inputs for toggling -->
+                <div>
+                    <label for="student-select" class="block text-sm font-semibold text-gray-700 mb-2">Select a Student</label>
+                    <div class="flex flex-col sm:flex-row sm:items-end sm:space-x-4">
+                        <select id="student-select" class="flex-grow w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </select>
+                        <button id="add-student-btn" class="w-full sm:w-auto mt-4 sm:mt-0 px-4 py-2 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 transition-colors whitespace-nowrap">
+                            &#43; Add Student
+                        </button>
+                    </div>
+                </div>
+                <section id="subject-selection" class="mb-6">
+                    <label for="subject-select" class="block text-sm font-semibold text-gray-700 mb-2">Select a Subject</label>
+                    <select id="subject-select" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </select>
+                </section>
+
+                <section id="score-input" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label for="class-score" class="block text-sm font-medium text-gray-700 mb-1">Class Score (50)</label>
+                        <input type="number" id="class-score" min="0" max="50" class="w-full px-3 py-2 text-center border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="exam-score" class="block text-sm font-medium text-gray-700 mb-1">Exam Score (50)</label>
+                        <input type="number" id="exam-score" min="0" max="50" class="w-full px-3 py-2 text-center border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </section>
+
+                <section id="subject-summary" class="bg-blue-50 p-4 rounded-lg mb-6">
+                    <h3 class="text-md font-bold text-gray-700 mb-2">Subject Results</h3>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <h4 class="text-xs font-medium text-gray-500 uppercase">Total</h4>
+                            <p id="subject-total" class="mt-1 text-xl font-bold text-gray-900">0</p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-medium text-gray-500 uppercase">Grade</h4>
+                            <p id="subject-grade" class="mt-1 text-xl font-bold text-gray-900">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-medium text-gray-500 uppercase">Remarks</h4>
+                            <p id="subject-remarks" class="mt-1 text-md font-semibold text-gray-900">-</p>
+                        </div>
+                    </div>
+                </section>
+                <section id="overall-summary" class="summary-card p-4 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-bold text-gray-700 mb-2">Class Performance</h3>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500 uppercase">Student Position</h4>
+                            <p id="student-position" class="mt-1 text-2xl font-bold text-gray-900">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500 uppercase">Class Average Score</h4>
+                            <p id="overall-score" class="mt-1 text-2xl font-bold text-gray-900">0</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500 uppercase">Class Average Grade</h4>
+                            <p id="overall-grade" class="mt-1 text-2xl font-bold text-gray-900">-</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- New section for displaying the full class report card -->
+        <section id="class-report-card-section" class="mt-8 hidden">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Report Card for <span id="report-class-name"></span></h2>
+            <div class="overflow-x-auto rounded-md shadow">
+                <table id="report-card-table" class="report-table">
+                    <!-- Table content will be dynamically generated here -->
+                </table>
+            </div>
+            <div class="flex justify-end mt-4">
+                <button id="back-to-scores-btn" class="px-4 py-2 bg-gray-300 text-gray-800 font-bold rounded-md hover:bg-gray-400 transition-colors">
+                    Back to Scores
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const subjects = [
+                { id: 'eng', name: 'English Language' }, { id: 'math', name: 'Mathematics' },
+                { id: 'sci', name: 'Science' }, { id: 'art', name: 'Creative Arts' },
+                { id: 'rme', name: 'Religious & Moral Edu.' }, { id: 'gh', name: 'Ghanaian Language' },
+                { id: 'hist', name: 'History' }, { id: 'fr', name: 'French' },
+                { id: 'comp', name: 'Computing' }, { id: 'wowp', name: 'Our World Our People' }
+            ];
+            
+            let students = [];
+            let classes = {};
+
+            const classSelect = document.getElementById('class-select');
+            const studentSelect = document.getElementById('student-select');
+            const addStudentBtn = document.getElementById('add-student-btn');
+            const subjectSelect = document.getElementById('subject-select');
+            const classScoreInput = document.getElementById('class-score');
+            const examScoreInput = document.getElementById('exam-score');
+            const subjectTotalEl = document.getElementById('subject-total');
+            const subjectGradeEl = document.getElementById('subject-grade');
+            const subjectRemarksEl = document.getElementById('subject-remarks');
+            const studentPositionEl = document.getElementById('student-position');
+            const overallScoreEl = document.getElementById('overall-score');
+            const overallGradeEl = document.getElementById('overall-grade');
+            const setupOverlay = document.getElementById('setup-overlay');
+            const mainApp = document.getElementById('main-app');
+            const classSizeForm = document.getElementById('class-size-form');
+            const resetBtn = document.getElementById('reset-btn');
+
+            // New elements for the class report feature
+            const viewClassReportBtn = document.getElementById('view-class-report-btn');
+            const studentScoreInputs = document.getElementById('student-score-inputs');
+            const classReportSection = document.getElementById('class-report-card-section');
+            const reportClassNameEl = document.getElementById('report-class-name');
+            const reportCardTableEl = document.getElementById('report-card-table');
+            const backToScoresBtn = document.getElementById('back-to-scores-btn');
+
+            // Modal elements
+            const addStudentModalOverlay = document.getElementById('add-student-modal-overlay');
+            const modalTitleEl = document.getElementById('modal-title');
+            const modalMessageEl = document.getElementById('modal-message');
+            const studentNameInput = document.getElementById('student-name-input');
+            const modalAddBtn = document.getElementById('modal-add-btn');
+            const modalCancelBtn = document.getElementById('modal-cancel-btn');
+
+            let currentClass; 
+            let currentStudentId;
+
+            // Function to show the modal with an input field
+            const showAddStudentModal = (message) => {
+                modalTitleEl.textContent = 'Add a New Student';
+                modalMessageEl.textContent = message;
+                studentNameInput.value = '';
+                studentNameInput.focus();
+                addStudentModalOverlay.classList.remove('hidden');
+                modalAddBtn.style.display = 'inline-block';
+            };
+
+            // Function to show the modal with just a message (replacing alert)
+            const showMessageModal = (title, message) => {
+                modalTitleEl.textContent = title;
+                modalMessageEl.textContent = message;
+                studentNameInput.style.display = 'none';
+                modalAddBtn.style.display = 'none';
+                addStudentModalOverlay.classList.remove('hidden');
+            };
+
+            // Function to hide the modal
+            const closeModal = () => {
+                addStudentModalOverlay.classList.add('hidden');
+                studentNameInput.style.display = 'inline-block';
+            };
+
+
+            const getRemarksAndGrade = (score) => {
+                if (score >= 85) return { remark: 'Excellent', grade: 'A' };
+                if (score >= 75) return { remark: 'Very Good', grade: 'B' };
+                if (score >= 60) return { remark: 'Good', grade: 'C' };
+                if (score >= 50) return { remark: 'Pass', grade: 'D' };
+                return { remark: 'Fail', grade: 'F' };
+            };
+
+            const calculatePositions = () => {
+                // Filter students by the current class
+                const studentsInClass = students.filter(student => student.className === currentClass);
+                
+                const studentTotals = studentsInClass.map(student => {
+                    let totalScore = 0;
+                    subjects.forEach(subject => {
+                        const subjectScores = student.scores[subject.id];
+                        if (subjectScores) {
+                            totalScore += (subjectScores.c || 0) + (subjectScores.e || 0);
+                        }
+                    });
+                    return { id: student.id, totalScore: totalScore };
+                });
+
+                // Sort students by total score in descending order
+                studentTotals.sort((a, b) => b.totalScore - a.totalScore);
+                
+                // Assign position based on the sorted list
+                students.forEach(student => {
+                    if (student.className === currentClass) {
+                        const foundIndex = studentTotals.findIndex(s => s.id === student.id);
+                        student.position = foundIndex !== -1 ? foundIndex + 1 : '-';
+                    } else {
+                        student.position = '-';
+                    }
+                });
+            };
+
+            const calculateOverallReport = () => {
+                const studentsInClass = students.filter(student => student.className === currentClass);
+                if (studentsInClass.length === 0) {
+                    overallScoreEl.textContent = '0';
+                    overallGradeEl.textContent = '-';
+                    return;
+                }
+
+                let totalClassScore = 0;
+                let totalSubjects = 0;
+
+                studentsInClass.forEach(student => {
+                    subjects.forEach(subject => {
+                        const subjectScores = student.scores[subject.id];
+                        if (subjectScores) {
+                            totalClassScore += (subjectScores.c || 0) + (subjectScores.e || 0);
+                            totalSubjects++;
+                        }
+                    });
+                });
+
+                const classOverallAverage = totalSubjects > 0 ? (totalClassScore / totalSubjects) : 0;
+                const { grade } = getRemarksAndGrade(classOverallAverage);
+                
+                overallScoreEl.textContent = classOverallAverage.toFixed(2);
+                overallGradeEl.textContent = grade;
+            };
+
+            const updateSubjectUI = () => {
+                const currentStudent = students.find(s => s.id === currentStudentId);
+                if (!currentStudent) {
+                    classScoreInput.value = '';
+                    examScoreInput.value = '';
+                    subjectTotalEl.textContent = '0';
+                    subjectGradeEl.textContent = '-';
+                    subjectRemarksEl.textContent = '-';
+                    studentPositionEl.textContent = '-';
+                    return;
+                }
+                const subjectScores = currentStudent.scores[subjectSelect.value];
+                classScoreInput.value = subjectScores.c;
+                examScoreInput.value = subjectScores.e;
+                
+                const total = (subjectScores.c || 0) + (subjectScores.e || 0);
+                subjectTotalEl.textContent = total;
+                const { remark, grade } = getRemarksAndGrade(total);
+                subjectGradeEl.textContent = grade;
+                subjectRemarksEl.textContent = remark;
+
+                studentPositionEl.textContent = currentStudent.position;
+            };
+
+            const handleScoreInput = () => {
+                const currentStudent = students.find(s => s.id === currentStudentId);
+                if (currentStudent) {
+                    const currentSubjectId = subjectSelect.value;
+                    const classScore = parseInt(classScoreInput.value) || 0;
+                    const examScore = parseInt(examScoreInput.value) || 0;
+                    
+                    // Input validation
+                    if (classScore > 50 || classScore < 0) {
+                         showMessageModal('Error', 'Class score must be between 0 and 50.');
+                         classScoreInput.value = currentStudent.scores[currentSubjectId].c;
+                         return;
+                    }
+                    if (examScore > 50 || examScore < 0) {
+                         showMessageModal('Error', 'Exam score must be between 0 and 50.');
+                         examScoreInput.value = currentStudent.scores[currentSubjectId].e;
+                         return;
+                    }
+                    
+                    currentStudent.scores[currentSubjectId].c = classScore;
+                    currentStudent.scores[currentSubjectId].e = examScore;
+                    
+                    calculatePositions();
+                    updateSubjectUI();
+                    calculateOverallReport();
+                }
+            };
+
+            const handleSubjectChange = () => {
+                updateSubjectUI();
+            };
+
+            const handleStudentChange = () => {
+                currentStudentId = parseInt(studentSelect.value);
+                updateSubjectUI();
+            };
+
+            const handleClassChange = () => {
+                currentClass = classSelect.value;
+                renderStudentOptions();
+                
+                const studentsInClass = students.filter(s => s.className === currentClass);
+                if (studentsInClass.length > 0) {
+                    currentStudentId = studentsInClass[0].id;
+                    studentSelect.value = currentStudentId;
+                } else {
+                    currentStudentId = null;
+                }
+                
+                calculatePositions();
+                updateSubjectUI();
+                calculateOverallReport();
+            };
+            
+            const handleAddStudentConfirm = () => {
+                const newStudentName = studentNameInput.value.trim();
+                if (!newStudentName) {
+                    showMessageModal('Error', 'Student name cannot be empty.');
+                    return;
+                }
+
+                // Check if a class is selected
+                const newStudentClass = classSelect.value;
+                if (!newStudentClass) {
+                     showMessageModal('Error', 'Please select a class first.');
+                     return;
+                }
+
+                // Check if the class is full
+                const studentsInClass = students.filter(s => s.className === newStudentClass);
+                if (studentsInClass.length >= classes[newStudentClass]) {
+                    showMessageModal('Error', `The class ${newStudentClass} is full. You cannot add more students.`);
+                    return;
+                }
+
+                const newStudentId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+                const newStudent = {
+                    id: newStudentId,
+                    name: newStudentName,
+                    className: newStudentClass,
+                    scores: {}
+                };
+                subjects.forEach(subject => {
+                    newStudent.scores[subject.id] = { c: 0, e: 0 };
+                });
+                students.push(newStudent);
+                renderStudentOptions();
+
+                currentClass = newStudentClass;
+                classSelect.value = newStudentClass;
+                currentStudentId = newStudentId;
+                studentSelect.value = newStudentId;
+
+                calculatePositions();
+                updateSubjectUI();
+                calculateOverallReport();
+                closeModal();
+            };
+            
+            const addStudent = () => {
+                const newStudentClass = classSelect.value;
+                if (!newStudentClass) {
+                    showMessageModal('Error', 'Please select a class first.');
+                    return;
+                }
+
+                const studentsInClass = students.filter(s => s.className === newStudentClass);
+                if (studentsInClass.length >= classes[newStudentClass]) {
+                    showMessageModal('Error', `The class ${newStudentClass} is full. You cannot add more students.`);
+                    return;
+                }
+                showAddStudentModal('Enter the new student\'s name:');
+            };
+
+            const renderClassOptions = () => {
+                classSelect.innerHTML = '';
+                const classNames = Object.keys(classes).sort();
+                classNames.forEach(className => {
+                    const option = document.createElement('option');
+                    option.value = className;
+                    option.textContent = className;
+                    classSelect.appendChild(option);
+                });
+            };
+
+            const renderStudentOptions = () => {
+                const studentsInClass = students.filter(s => s.className === currentClass);
+                studentSelect.innerHTML = '';
+                if (studentsInClass.length === 0) {
+                    const option = document.createElement('option');
+                    option.textContent = 'No students yet';
+                    studentSelect.appendChild(option);
+                    studentSelect.disabled = true;
+                    // Clear the score inputs and summary when no students are selected
+                    classScoreInput.value = '';
+                    examScoreInput.value = '';
+                    subjectTotalEl.textContent = '0';
+                    subjectGradeEl.textContent = '-';
+                    subjectRemarksEl.textContent = '-';
+                    studentPositionEl.textContent = '-';
+                } else {
+                    studentSelect.disabled = false;
+                    studentsInClass.forEach(student => {
+                        const option = document.createElement('option');
+                        option.value = student.id;
+                        option.textContent = student.name;
+                        studentSelect.appendChild(option);
+                    });
+                }
+            };
+
+            const renderSubjectOptions = () => {
+                subjectSelect.innerHTML = ''; // Clear existing options
+                subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject.id;
+                    option.textContent = subject.name;
+                    subjectSelect.appendChild(option);
+                });
+            };
+
+            const generateClassReportCard = () => {
+                const studentsInClass = students.filter(s => s.className === currentClass);
+                reportClassNameEl.textContent = currentClass;
+
+                // Sort students by total score to determine position
+                const sortedStudents = [...studentsInClass].sort((a, b) => {
+                    let totalA = 0;
+                    let totalB = 0;
+                    subjects.forEach(subject => {
+                        totalA += (a.scores[subject.id].c || 0) + (a.scores[subject.id].e || 0);
+                        totalB += (b.scores[subject.id].c || 0) + (b.scores[subject.id].e || 0);
+                    });
+                    return totalB - totalA;
+                });
+                
+                // Get the total number of students in the class
+                const totalStudents = studentsInClass.length;
+
+                // Build the table header dynamically
+                let tableHTML = '<thead><tr>';
+                tableHTML += '<th class="w-10">Pos.</th>';
+                tableHTML += '<th class="w-1/6">Student Name</th>';
+                subjects.forEach(subject => {
+                    tableHTML += `<th class="text-center">${subject.name}</th>`;
+                });
+                tableHTML += '<th class="text-center">Total</th>';
+                tableHTML += '<th class="text-center">Grade</th>';
+                tableHTML += '<th class="text-center">Remarks</th>';
+                tableHTML += '</tr></thead><tbody>';
+
+                // Build the table body
+                sortedStudents.forEach((student, index) => {
+                    let totalScore = 0;
+                    let subjectScoresHTML = '';
+                    subjects.forEach(subject => {
+                        const score = (student.scores[subject.id].c || 0) + (student.scores[subject.id].e || 0);
+                        totalScore += score;
+                        subjectScoresHTML += `<td class="text-center">${score}</td>`;
+                    });
+
+                    const { remark, grade } = getRemarksAndGrade(totalScore);
+                    const position = index + 1; // Position is 1-based index
+
+                    tableHTML += `
+                        <tr>
+                            <td class="font-bold text-center">${position} / ${totalStudents}</td>
+                            <td class="whitespace-nowrap">${student.name}</td>
+                            ${subjectScoresHTML}
+                            <td class="font-bold text-center">${totalScore}</td>
+                            <td class="font-bold text-center">${grade}</td>
+                            <td>${remark}</td>
+                        </tr>
+                    `;
+                });
+                tableHTML += '</tbody>';
+                reportCardTableEl.innerHTML = tableHTML;
+
+                // Hide the score input section and show the report section
+                studentScoreInputs.classList.add('hidden');
+                classReportSection.classList.remove('hidden');
+            };
+
+            const showStudentScores = () => {
+                studentScoreInputs.classList.remove('hidden');
+                classReportSection.classList.add('hidden');
+            };
+
+            const initializeApp = () => {
+                if (Object.keys(classes).length === 0) {
+                    classSelect.innerHTML = '';
+                    studentSelect.innerHTML = '';
+                    setupOverlay.style.display = 'block';
+                    mainApp.style.display = 'none';
+                    viewClassReportBtn.classList.add('hidden');
+                } else {
+                    setupOverlay.style.display = 'none';
+                    mainApp.style.display = 'block';
+                    viewClassReportBtn.classList.remove('hidden');
+
+                    renderClassOptions();
+                    if (classSelect.options.length > 0) {
+                        currentClass = classSelect.value;
+                    }
+                    renderStudentOptions();
+                    renderSubjectOptions();
+                    
+                    calculatePositions();
+                    updateSubjectUI();
+                    calculateOverallReport();
+                    
+                    // Always start on the student scores view
+                    showStudentScores();
+                }
+            };
+
+            // Event listeners for main app
+            classSelect.addEventListener('change', handleClassChange);
+            studentSelect.addEventListener('change', handleStudentChange);
+            addStudentBtn.addEventListener('click', addStudent);
+            subjectSelect.addEventListener('change', handleSubjectChange);
+            classScoreInput.addEventListener('input', handleScoreInput);
+            examScoreInput.addEventListener('input', handleScoreInput);
+            resetBtn.addEventListener('click', () => {
+                classes = {};
+                students = [];
+                initializeApp();
+            });
+            viewClassReportBtn.addEventListener('click', generateClassReportCard);
+            backToScoresBtn.addEventListener('click', showStudentScores);
+
+            // Event listeners for the custom modal
+            modalAddBtn.addEventListener('click', handleAddStudentConfirm);
+            modalCancelBtn.addEventListener('click', closeModal);
+            studentNameInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    handleAddStudentConfirm();
+                }
+            });
+
+            // Event listener for the setup form
+            classSizeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                classes = {
+                    'Basic 1': parseInt(document.getElementById('basic1-size').value) || 0,
+                    'Basic 2': parseInt(document.getElementById('basic2-size').value) || 0,
+                    'Basic 3': parseInt(document.getElementById('basic3-size').value) || 0,
+                    'Basic 4': parseInt(document.getElementById('basic4-size').value) || 0,
+                    'Basic 5': parseInt(document.getElementById('basic5-size').value) || 0,
+                    'Basic 6': parseInt(document.getElementById('basic6-size').value) || 0,
+                    'Basic 7': parseInt(document.getElementById('basic7-size').value) || 0,
+                    'Basic 8': parseInt(document.getElementById('basic8-size').value) || 0,
+                    'Basic 9': parseInt(document.getElementById('basic9-size').value) || 0,
+                };
+                initializeApp();
+            });
+
+            // Initial call
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
